@@ -63,6 +63,29 @@ npm run report                  # open the last HTML report
 
 ---
 
+## AI usage declaration
+
+I used an AI coding assistant, **Claude Code (Anthropic, Claude Opus 5.5)**, on this submission. Here is where it was used:
+
+| Area | Who did it |
+| --- | --- |
+| Requirements and constraints: TypeScript, POM folder layout (`pages/`, `components/`, `utils/`, `constants/`, `types/`), incremental commit plan | Me |
+| Initial project skeleton: `package.json`, `tsconfig.json`, base `playwright.config.ts`, workflow outline, placeholder specs | Me |
+| Investigating the live sites: capturing GA4 requests, finding the dmg CMP, its geo-IP lookup and the blocked CMP UI host, New Scientist's lazy-loaded CMP, the appearance switch markup | AI, run with throwaway Playwright scripts that I directed |
+| Implementation of page objects, components, fixtures, `Ga4Recorder`, network utils, both specs, final config and CI workflow | AI-generated, then reviewed and run by me |
+| README design notes and the three written answers (third-party reliance, failure triage, cross-browser/devices) | AI-drafted, reviewed and edited by me |
+| Verification: typecheck, full run, `--repeat-each=3` stability run, headed run | Run locally by me with AI assistance (all passed) |
+
+What I checked myself, and can explain:
+
+- **Why the GA4 matcher is host-agnostic.** The post-consent hit goes to `analytics.google.com`, not `www.google-analytics.com`.
+- **Why the "next hit" cursor is taken *before* clicking Accept.** The `user_engagement` hit is sent within milliseconds of the click.
+- **Why the geo lookup is mocked.** The CMP only shows the TCF banner to UK/EU IPs, and the CI runners are in the US.
+- **Why the CMP UI bundle can fall back to a mirror.** Akamai blocks `www.dailymail.*` for some IPs. The fallback serves the identical file from `scripts.dailymail.co.uk`, and only when the real host refuses.
+- **Why the New Scientist test moves the mouse and has a longer timeout.** Its CMP only loads after interaction.
+
+---
+
 ## Reducing reliance on live third-party sites
 
 This exercise deliberately uses production. For long-term CI stability I would split the coverage into layers:
