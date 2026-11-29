@@ -27,7 +27,7 @@ npm run report                  # open the last HTML report
 ## Project structure
 
 ```
-├── .github/workflows/playwright.yml   CI: one matrix job per project, artifacts kept on failure
+├── .github/workflows/playwright.yml   CI: runs both suites on push/PR and uploads the Playwright report and test artifacts.
 ├── components/                        Reusable UI fragments shared by pages
 │   ├── consent.component.ts           dmg TCF consent banner (mol-fe-cmp), used by both sites
 │   └── appearance-switch.component.ts New Scientist header light/dark switch
