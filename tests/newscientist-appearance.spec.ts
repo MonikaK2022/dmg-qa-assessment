@@ -1,83 +1,44 @@
+import { THEME } from '../constants/test-data';
+import { expect, test } from '../fixtures/test.fixture';
 
-import { test, expect, devices } from '@playwright/test';
-
-import { NewScientistPage } from '../pages/newscientist.page';
-import { TEST_DATA } from '../constants/test-data';
-
-test.use({
-  ...devices['Desktop Chrome'],
-  colorScheme: 'dark',
-});
-
-test.describe('New Scientist - Appearance and Consent', () => {
-
-  test('User appearance preference overrides device dark mode and persists after refresh',
-    async ({ page }) => {
-
-      const newScientist = new NewScientistPage(page);
-      const { dark, light } = TEST_DATA.newScientist.theme;
-
-      await test.step('Navigate to New Scientist', async () => {
-
-        await newScientist.navigate();
-
-      });
-
-      await test.step('Verify default device dark mode', async () => {
-
-        expect(
-          await newScientist.isDeviceDarkMode()
-        ).toBe(true);
-
-        await expect(newScientist.html)
-          .toHaveAttribute('data-theme', dark);
-
-        expect(
-          await newScientist.getStoredPreference()
-        ).toBeNull();
-
-      });
-
-      await test.step('Accept consent and verify modal removal', async () => {
-
-        await newScientist.consent.accept();
-
-      });
-
-      await test.step('Switch appearance to light mode', async () => {
-
-        await expect(newScientist.appearanceSwitch)
-          .toBeVisible();
-
-        await newScientist.toggleAppearance();
-
-        await expect(newScientist.html)
-          .toHaveAttribute('data-theme', light);
-
-        await expect.poll(() =>
-          newScientist.getStoredPreference()
-        ).toBe(light);
-
-      });
-
-      await test.step('Verify appearance preference persists after refresh', async () => {
-
-        await newScientist.refresh();
-
-        await expect(newScientist.html)
-          .toHaveAttribute('data-theme', light);
-
-        expect(
-          await newScientist.getStoredPreference()
-        ).toBe(light);
-
-        expect(
-          await newScientist.isDeviceDarkMode()
-        ).toBe(true);
-
-        await expect(newScientist.consent.modal)
-          .toHaveCount(0);
-
-      });
+test.describe('newscientist.com – dark mode & consent (desktop, UK, OS dark)', () => {
+  test('defaults to OS dark mode, and a manual switch to light persists across reloads', async ({
+    newScientistHomePage: home,
+  }) => {
+    await test.step('Load the homepage with the OS colour scheme emulated as dark', async () => {
+      await home.open();
+      const { devicePrefersDark } = await home.getAppearanceState();
+      expect(devicePrefersDark, 'emulated OS colour scheme should be dark').toBe(true);
     });
+
+    await test.step('<html data-theme="dark"> with no stored preference yet', async () => {
+      await home.expectDataTheme(THEME.dark);
+      await home.expectStoredPreference(null);
+    });
+
+    await test.step('Accept the consent modal and confirm it is removed from the DOM', async () => {
+      await home.waitForConsentBanner();
+      await home.consentBanner.accept();
+      await home.consentBanner.expectRemovedFromDom();
+      // Accepting consent must not have changed the appearance.
+      await home.expectDataTheme(THEME.dark);
+      await home.expectStoredPreference(null);
+    });
+
+    await test.step('Use the header appearance switch to force light mode', async () => {
+      await home.appearanceSwitch.setScheme(THEME.light);
+      await home.expectDataTheme(THEME.light);
+      await home.expectStoredPreference(THEME.light);
+    });
+
+    await test.step('After refresh the stored light preference beats the OS dark setting', async () => {
+      await home.reload();
+      const { devicePrefersDark } = await home.getAppearanceState();
+      expect(devicePrefersDark, 'device should still prefer dark').toBe(true);
+      await home.expectDataTheme(THEME.light);
+      await home.expectStoredPreference(THEME.light);
+      await home.appearanceSwitch.expectScheme(THEME.light);
+      await home.consentBanner.expectNotShown();
+    });
+  });
 });

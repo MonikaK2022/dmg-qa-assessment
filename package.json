@@ -1,11 +1,10 @@
 {
-  "name": "dmg_project",
+  "name": "dmg-qa-assessment",
   "version": "1.0.0",
-  "main": "index.js",
   "scripts": {
     "test": "playwright test",
-    "test:inews": "playwright test tests/inews-analytics.spec.ts",
-    "test:newscientist": "playwright test tests/newscientist-appearance.spec.ts",
+    "test:inews": "playwright test --project=inews-mobile-chrome",
+    "test:newscientist": "playwright test --project=newscientist-desktop-chrome",
     "test:headed": "playwright test --headed",
     "test:debug": "playwright test --debug",
     "test:ui": "playwright test --ui",
@@ -16,7 +15,7 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Playwright + TypeScript E2E suites: inews GA4 consent analytics and New Scientist dark mode",
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
