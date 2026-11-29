@@ -18,17 +18,22 @@ export class NewScientistPage {
       .locator('#header')
       .getByRole('switch');
 
-    const consentModal = page
+    // UK consent banner
+    const ukConsentModal = page
       .locator('[data-project="mol-fe-cmp"]')
       .locator('div[class*="container_"]');
 
-    const acceptButton = consentModal.getByRole(
-      'button',
-      {
-        name: 'Accept',
-        exact: true,
-      }
+    // Alternative CCPA consent banner observed in CI
+    const ccpaConsentModal = page.locator(
+      'form.mol-ads-cmp--banner'
     );
+
+    // Support both consent variants
+    const consentModal = ukConsentModal.or(ccpaConsentModal);
+
+    const acceptButton = consentModal.getByRole('button', {
+      name: /^(Accept|Got it)$/,
+    });
 
     this.consent = new ConsentComponent(
       consentModal,
